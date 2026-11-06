@@ -16,7 +16,9 @@ function reducer(state, action) {
 }
 
 /**
- * Runs `fetcher(signal, ...deps)` whenever `deps` change.
+ * Runs `fetcher(signal)` whenever `deps` change. `fetcher` is usually an inline
+ * arrow such as `(signal) => fetchProduct(id, signal)`, so it is deliberately
+ * NOT a dependency; only the listed inputs retrigger the request.
  * The request is aborted when the deps change or the component unmounts.
  * Each component that calls this hook gets its own independent state.
  */
@@ -27,7 +29,7 @@ export function useFetch(fetcher, deps = []) {
     const controller = new AbortController()
     dispatch({ type: 'FETCH_START' })
 
-    fetcher(controller.signal, ...deps)
+    fetcher(controller.signal)
       .then((data) => dispatch({ type: 'FETCH_SUCCESS', payload: data }))
       .catch((error) => {
         if (error.name === 'AbortError') return
@@ -36,7 +38,7 @@ export function useFetch(fetcher, deps = []) {
 
     return () => controller.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fetcher, ...deps])
+  }, deps)
 
   return state
 }
