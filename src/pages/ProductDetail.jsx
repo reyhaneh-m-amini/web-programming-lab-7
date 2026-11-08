@@ -1,11 +1,13 @@
 import { Link, useNavigate, useParams } from 'react-router'
 import { fetchProduct } from '../api/productsApi.js'
+import { useCartStore } from '../store/cartStore.js'
 import { useFetch } from '../hooks/useFetch.js'
 
 export default function ProductDetail() {
   // useParams always returns strings, even for a numeric-looking id.
   const { id } = useParams()
   const navigate = useNavigate()
+  const addItem = useCartStore((s) => s.addItem)
   const { loading, error, data: product } = useFetch(
     (signal) => fetchProduct(id, signal),
     [id],
@@ -32,6 +34,9 @@ export default function ProductDetail() {
           <p>{product.description}</p>
           <p className="muted">Category: {product.category}</p>
           <p className="price">${product.price}</p>
+          <button type="button" onClick={() => addItem(product)}>
+            Add to cart
+          </button>
         </div>
       </article>
     )

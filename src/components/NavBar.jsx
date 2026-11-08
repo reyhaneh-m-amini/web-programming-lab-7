@@ -1,8 +1,11 @@
 import { NavLink } from 'react-router'
+import { useCartStore } from '../store/cartStore.js'
 import { useAuth } from '../context/AuthContext.jsx'
 
 export default function NavBar() {
   const { user, dispatch } = useAuth()
+  // Selector returns a primitive, so the bar re-renders only when the count changes.
+  const count = useCartStore((s) => s.items.reduce((n, item) => n + item.quantity, 0))
 
   return (
     <header className="navbar">
@@ -14,7 +17,7 @@ export default function NavBar() {
           Home
         </NavLink>
         <NavLink to="/products">Products</NavLink>
-        <NavLink to="/cart">Cart</NavLink>
+        <NavLink to="/cart">Cart ({count})</NavLink>
         {user ? (
           <>
             <span className="user">{user.username}</span>
